@@ -1,41 +1,62 @@
 
 import os
 import json
+import streamlit as st
 
 from openai import OpenAI
 from dotenv import load_dotenv
 
-# Load environment variables from .env
 load_dotenv()
 
-API_KEY = os.getenv("OPENROUTER_API_KEY")
-MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
 
 class AIServiceError(Exception):
     """Custom exception for AI service failures."""
     pass
 
+
+def get_secret(key, default=None):
+    # First check local .env or environment variables
+    value = os.getenv(key)
+
+    if value:
+        return value
+
+    # Then check Streamlit Cloud Secrets
+    try:
+        return st.secrets.get(key, default)
+    except Exception:
+        return default
+
+
 def get_ai_client():
 
-    if not API_KEY:
+    api_key = get_secret("OPENROUTER_API_KEY")
+
+    if not api_key:
         raise AIServiceError(
-            "OpenRouter API key is missing. Check your .env file."
+            "OpenRouter API key is missing. Check Streamlit Secrets."
         )
 
     return OpenAI(
-        api_key=API_KEY,
+        api_key=api_key,
         base_url="https://openrouter.ai/api/v1",
         timeout=30.0,
         max_retries=1
     )
+
 
 def generate_ai_response(system_prompt, user_prompt):
 
     try:
         client = get_ai_client()
 
+        model = get_secret(
+            "OPENROUTER_MODEL",
+            "openai/gpt-4o-mini"
+        )
+
         response = client.chat.completions.create(
-            model=MODEL,
+            model=model,
             messages=[
                 {
                     "role": "system",
@@ -56,9 +77,10 @@ def generate_ai_response(system_prompt, user_prompt):
         content = response.choices[0].message.content
 
         if not content:
-            raise AIServiceError("The AI returned an empty response.")
+            raise AIServiceError(
+                "The AI returned an empty response."
+            )
 
-        # Convert JSON response into a Python dictionary
         return json.loads(content)
 
     except AIServiceError:
