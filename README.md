@@ -157,7 +157,7 @@ Local files such as `.env`, `crm.db`, and `.venv/` are excluded from version con
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+git clone https://github.com/TamilSelvan177/MedConnect-AI-Alert-Assistant
 ```
 
 Navigate into the project directory:
