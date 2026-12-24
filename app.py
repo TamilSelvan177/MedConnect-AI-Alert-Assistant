@@ -1,11 +1,50 @@
 
 import streamlit as st
 
+from database.connection import create_tables, SessionLocal
+from database.models import Alert
+from database.seed_data import seed_database
+
 from frontend.dashboard import show_dashboard
 from frontend.alert_panel import show_alert_panel
 from frontend.hcp_profile import show_hcp_profile, show_doctor_directory
 from frontend.styles import apply_custom_styles
 
+
+# ----------------------------------------
+# DATABASE INITIALIZATION
+# ----------------------------------------
+
+def initialize_database():
+
+    # Create database tables if they do not exist
+    create_tables()
+
+    db = SessionLocal()
+
+    try:
+        # Check whether CRM alerts already exist
+        alert_count = db.query(Alert).count()
+
+        # Seed demonstration data only if database is empty
+        if alert_count == 0:
+            db.close()
+            db = None
+
+            seed_database()
+
+    finally:
+        if db is not None:
+            db.close()
+
+
+# Initialize database for local and cloud deployment
+initialize_database()
+
+
+# ----------------------------------------
+# STREAMLIT CONFIGURATION
+# ----------------------------------------
 
 st.set_page_config(
     page_title="MedConnect | AI CRM Platform",
@@ -14,11 +53,15 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+
 # Apply global styling
 apply_custom_styles()
 
 
-# Initialize session state
+# ----------------------------------------
+# SESSION STATE
+# ----------------------------------------
+
 defaults = {
     "page": "dashboard",
     "selected_alert_id": None,
@@ -34,7 +77,10 @@ for key, value in defaults.items():
         st.session_state[key] = value
 
 
-# Sidebar
+# ----------------------------------------
+# SIDEBAR
+# ----------------------------------------
+
 with st.sidebar:
 
     st.markdown(
@@ -70,7 +116,6 @@ with st.sidebar:
     st.divider()
 
     st.markdown("##### PLATFORM")
-
     st.caption("AI Engine: OpenRouter")
     st.caption("Workflow: LangGraph")
     st.caption("Database: SQLite")
@@ -81,7 +126,10 @@ with st.sidebar:
     st.caption("CRM Intelligence Workspace")
 
 
-# Main page navigation
+# ----------------------------------------
+# MAIN PAGE NAVIGATION
+# ----------------------------------------
+
 if st.session_state["page"] == "dashboard":
 
     show_dashboard()
