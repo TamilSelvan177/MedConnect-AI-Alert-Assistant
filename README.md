@@ -163,7 +163,7 @@ git clone https://github.com/TamilSelvan177/MedConnect-AI-Alert-Assistant
 Navigate into the project directory:
 
 ```bash
-cd YOUR_REPOSITORY
+cd MedConnect-AI-Alert-Assistant
 ```
 
 ### 2. Create a virtual environment
